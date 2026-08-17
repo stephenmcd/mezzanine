@@ -1,5 +1,6 @@
 from copy import deepcopy
 
+from django import VERSION as DJANGO_VERSION
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
@@ -90,6 +91,10 @@ class DisplayableAdmin(BaseTranslationModelAdmin):
     # Once that's resolved we can restore this.
     date_hierarchy = None if settings.USE_MODELTRANSLATION else "publish_date"
     radio_fields = {"status": admin.HORIZONTAL}
+    if DJANGO_VERSION[:2] > (5, 0):
+        metadata_classes = ("collapse",)
+    else:
+        metadata_classes = ("collapse-closed",)
     fieldsets = (
         (
             None,
@@ -107,7 +112,7 @@ class DisplayableAdmin(BaseTranslationModelAdmin):
                     "keywords",
                     "in_sitemap",
                 ],
-                "classes": ("collapse-closed",),
+                "classes": metadata_classes,
             },
         ),
     )
